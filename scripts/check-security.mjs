@@ -28,6 +28,6 @@ for (const name of pages) {
   for (const link of html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) {
     assert.match(link[0], /rel="[^"]*\bnoopener\b/, `${name}: unsafe new-tab link`);
   }
-  assert.ok(html.includes('https://ultrasignup.com/register.aspx?did=138776'), `${name}: current registration link missing`);
+  assert.ok(html.includes('https://ultrasignup.com/register.aspx?eid=19625'), `${name}: current registration link missing`);
   console.log(`PASS ${name}`);
 }

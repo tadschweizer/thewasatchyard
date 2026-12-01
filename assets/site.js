@@ -2,8 +2,6 @@
 (function () {
   'use strict';
 
-  var RACE_START_UTC = Date.parse('2026-10-24T00:00:00Z'); // 6:00 PM MDT, Fri Oct 23 2026
-
   function ready(fn) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', fn);
@@ -46,46 +44,13 @@
     });
   }
 
-  /* ---- Scroll reveal ---------------------------------------------------- */
-
-  function initReveal() {
-    var sections = document.querySelectorAll('.fade-section');
-    if (!sections.length || !('IntersectionObserver' in window)) return;
-
-    // Trigger on any intersection rather than a visible-area ratio: a section
-    // taller than the viewport can never reach a fractional threshold, which
-    // would leave it stuck at opacity 0 forever (the photo wall does this).
-    var observer = new IntersectionObserver(
-      function (entries, obs) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('show');
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0 }
-    );
-
-    // Anything already on screen is marked shown before the hiding styles are
-    // enabled, so enabling them cannot flash content out and back in.
-    sections.forEach(function (el) {
-      var box = el.getBoundingClientRect();
-      if (box.top < window.innerHeight && box.bottom > 0) {
-        el.classList.add('show');
-      } else {
-        observer.observe(el);
-      }
-    });
-
-    document.documentElement.classList.add('reveal-ready');
-  }
-
   /* ---- Countdown -------------------------------------------------------- */
 
   function initCountdown() {
     var root = document.getElementById('countdown');
-    if (!root) return;
+    var time = document.getElementById('race-start');
+    var start = time ? Date.parse(time.dateTime) : NaN;
+    if (!root || !Number.isFinite(start)) return;
 
     var fields = ['days', 'hours', 'minutes', 'seconds'].map(function (id) {
       return document.getElementById(id);
@@ -93,18 +58,18 @@
     if (fields.some(function (el) { return !el; })) return;
 
     var note = document.getElementById('countdown-note');
+    var clock = document.getElementById('countdown-clock');
 
     function pad(value) {
       return String(value).padStart(2, '0');
     }
 
     function tick() {
-      var remaining = RACE_START_UTC - Date.now();
+      var remaining = start - Date.now();
 
       if (remaining <= 0) {
-        fields.forEach(function (el) { el.textContent = '00'; });
-        root.setAttribute('data-state', 'started');
-        if (note) note.textContent = 'The race is under way. Follow along on UltraSignup.';
+        if (clock) clock.hidden = true;
+        if (note) note.textContent = 'The scheduled start time has passed.';
         return true;
       }
 
@@ -122,6 +87,7 @@
       return false;
     }
 
+    root.hidden = false;
     if (tick()) return;
     var timer = setInterval(function () {
       if (tick()) clearInterval(timer);
@@ -300,7 +266,6 @@
       lightbox.classList.remove('open');
       lightbox.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('lightbox-open');
-      image.src = '';
       if (lastFocused && lastFocused.focus) lastFocused.focus();
     }
 
@@ -350,7 +315,6 @@
 
   ready(function () {
     initNav();
-    initReveal();
     initCountdown();
     initGallery();
     initFaq();
